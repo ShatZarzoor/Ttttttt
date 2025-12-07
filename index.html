@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الموظفين - واجهة سايبربانك</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-neon: #0ff0fc;
+            --secondary-neon: #ff00ff;
+            --accent-neon: #00ff9d;
+            --danger-neon: #ff2a6d;
+            --dark-bg: #0a0a16;
+            --darker-bg: #050510;
+            --card-bg: rgba(10, 15, 30, 0.85);
+            --grid-color: rgba(0, 255, 157, 0.05);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--dark-bg);
+            color: #fff;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 0, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(0, 255, 157, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(0, 255, 252, 0.03) 0%, transparent 50%);
+            z-index: -2;
+        }
+
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--primary-neon);
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            right: 0;
+            width: 30%;
+            height: 2px;
+            background: var(--secondary-neon);
+            box-shadow: 0 0 10px var(--secondary-neon);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-neon), var(--secondary-neon));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(0, 255, 252, 0.5);
+        }
+
+        .logo-text h1 {
+            font-size: 28px;
+            background: linear-gradient(to right, var(--primary-neon), var(--accent-neon));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(0, 255, 252, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .logo-text p {
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .neon-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: rgba(0, 20, 40, 0.7);
+            border: 1px solid rgba(0, 255, 252, 0.2);
+            border-radius: 8px;
+            padding: 10px 20px;
+            text-align: center;
+            min-width: 120px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--primary-neon);
+            box-shadow: 0 0 8px var(--primary-neon);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-neon);
+            text-shadow: 0 0 8px rgba(0, 255, 252, 0.5);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .form-section {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid rgba(0, 255, 252, 0.2);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 252, 0.1),
+                inset 0 0 20px rgba(0, 255, 252, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to left, var(--primary-neon), var(--secondary-neon));
+        }
+
+        .form-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 255, 252, 0.2);
+        }
+
+        .form-title i {
+            color: var(--accent-neon);
+            font-size: 24px;
+            text-shadow: 0 0 10px var(--accent-neon);
+        }
+
+        .form-title h2 {
+            font-size: 24px;
+            color: #fff;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ddd;
+            font-size: 16px;
+        }
+
+        .input-group label i {
+            color: var(--primary-neon);
+            margin-left: 8px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            background: rgba(5, 10, 20, 0.8);
+            border: 1px solid rgba(0, 255, 252, 0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-neon);
+            box-shadow: 0 0 15px rgba(0, 255, 252, 0.3);
+        }
+
+        .input-field::placeholder {
+            color: #666;
+        }
+
+        .input-highlight {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-neon);
+            box-shadow: 0 0 10px var(--primary-neon);
+            transition: width 0.4s ease;
+        }
+
+        .input-field:focus ~ .input-highlight {
+            width: 100%;
+        }
+
+        .btn-submit {
+            background: linear-gradient(to left, var(--primary-neon), var(--accent-neon));
+            color: #000;
+            border: none;
+            padding: 16px 40px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cairo', sans-serif;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.3);
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.5);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .info-section {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid rgba(255, 0, 255, 0.2);
+            box-shadow: 
+                0 0 30px rgba(255, 0, 255, 0.1),
+                inset 0 0 20px rgba(255, 0, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to left, var(--secondary-neon), var(--danger-neon));
+        }
+
+        .info-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 0, 255, 0.2);
+        }
+
+        .info-title i {
+            color: var(--secondary-neon);
+            font-size: 24px;
+            text-shadow: 0 0 10px var(--secondary-neon);
+        }
+
+        .info-title h2 {
+            font-size: 24px;
+            color: #fff;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .info-card {
+            background: rgba(15, 5, 25, 0.7);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid rgba(255, 0, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary-neon);
+            box-shadow: 0 5px 15px rgba(255, 0, 255, 0.2);
+        }
+
+        .info-card i {
+            color: var(--secondary-neon);
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .info-card h3 {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .info-card p {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .recent-entries {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid rgba(255, 42, 109, 0.2);
+            box-shadow: 
+                0 0 30px rgba(255, 42, 109, 0.1),
+                inset 0 0 20px rgba(255, 42, 109, 0.05);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .recent-entries::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to left, var(--danger-neon), var(--accent-neon));
+        }
+
+        .entries-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 42, 109, 0.2);
+        }
+
+        .entries-title i {
+            color: var(--danger-neon);
+            font-size: 24px;
+            text-shadow: 0 0 10px var(--danger-neon);
+        }
+
+        .entries-title h2 {
+            font-size: 24px;
+            color: #fff;
+        }
+
+        .entries-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .entries-table th {
+            text-align: right;
+            padding: 15px;
+            color: var(--danger-neon);
+            border-bottom: 1px solid rgba(255, 42, 109, 0.3);
+            font-weight: 700;
+        }
+
+        .entries-table td {
+            text-align: right;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .entries-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .entries-table tr:hover {
+            background: rgba(255, 42, 109, 0.05);
+        }
+
+        .employee-id {
+            color: var(--accent-neon);
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid rgba(0, 255, 252, 0.2);
+            color: #888;
+            font-size: 14px;
+        }
+
+        .neon-line {
+            height: 2px;
+            width: 100px;
+            background: linear-gradient(to right, transparent, var(--primary-neon), transparent);
+            margin: 10px auto;
+            box-shadow: 0 0 10px var(--primary-neon);
+        }
+
+        .scan-line {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to bottom, transparent, rgba(0, 255, 252, 0.5), transparent);
+            z-index: 1000;
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0;
+            }
+            100% {
+                top: 100%;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .neon-stats {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .logo {
+                justify-content: center;
+            }
+            
+            .stat-box {
+                min-width: 100px;
+                padding: 10px 15px;
+            }
+            
+            .entries-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+    <div class="scan-line"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-user-astronaut" style="font-size: 28px; color: #000;"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>نظام إدارة الموظفين</h1>
+                    <p>واجهة مستقبلية متطورة - Cyberpunk UI</p>
+                </div>
+            </div>
+            
+            <div class="neon-stats">
+                <div class="stat-box">
+                    <div class="stat-value">1,247</div>
+                    <div class="stat-label">الموظفون المسجلون</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">3.2M</div>
+                    <div class="stat-label">إجمالي الرواتب</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">89%</div>
+                    <div class="stat-label">نسبة الترقيات</div>
+                </div>
+            </div>
+        </header>
+        
+        <main class="main-content">
+            <section class="form-section">
+                <div class="form-title">
+                    <i class="fas fa-user-plus"></i>
+                    <h2>إدخال بيانات موظف جديد</h2>
+                </div>
+                
+                <form id="employeeForm">
+                    <div class="input-group">
+                        <label for="name"><i class="fas fa-user"></i> اسم الموظف:</label>
+                        <input type="text" id="name" name="name" class="input-field" placeholder="أدخل الاسم الكامل للموظف" required>
+                        <div class="input-highlight"></div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="employeeId"><i class="fas fa-id-card"></i> الرقم الوظيفي:</label>
+                        <input type="text" id="employeeId" name="employeeId" class="input-field" placeholder="مثال: EMP-2023-001" required>
+                        <div class="input-highlight"></div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="grade"><i class="fas fa-ranking-star"></i> الدرجة:</label>
+                        <input type="text" id="grade" name="grade" class="input-field" placeholder="مثال: A, B, C ..." required>
+                        <div class="input-highlight"></div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="salary"><i class="fas fa-money-bill-wave"></i> مقدار الراتب:</label>
+                        <input type="text" id="salary" name="salary" class="input-field" placeholder="المبلغ بالريال السعودي" required>
+                        <div class="input-highlight"></div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="promotionAmount"><i class="fas fa-arrow-up-right-dots"></i> مقدار مبلغ الترقية:</label>
+                        <input type="text" id="promotionAmount" name="promotionAmount" class="input-field" placeholder="المبلغ الإضافي بعد الترقية">
+                        <div class="input-highlight"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i>
+                        إرسال البيانات
+                    </button>
+                </form>
+            </section>
+            
+            <section class="info-section">
+                <div class="info-title">
+                    <i class="fas fa-info-circle"></i>
+                    <h2>معلومات النظام</h2>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>أمان متكامل</h3>
+                        <p>جميع البيانات مشفرة بتقنيات الأمان المتطورة لحماية معلومات الموظفين.</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <i class="fas fa-bolt"></i>
+                        <h3>معالجة فورية</h3>
+                        <p>معالجة سريعة للبيانات وإدخالها في النظام بأقل وقت ممكن.</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>تقارير متقدمة</h3>
+                        <p>إمكانية توليد تقارير مفصلة عن بيانات الموظفين والرواتب والترقيات.</p>
+                    </div>
+                    
+                    <div class="info-card">
+                        <i class="fas fa-sync-alt"></i>
+                        <h3>تحديثات حية</h3>
+                        <p>جميع التحديثات على النظام تتم بشكل فوري ومتزامن بين جميع الأقسام.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <section class="recent-entries">
+            <div class="entries-title">
+                <i class="fas fa-history"></i>
+                <h2>آخر الإدخالات</h2>
+            </div>
+            
+            <table class="entries-table">
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الرقم الوظيفي</th>
+                        <th>الدرجة</th>
+                        <th>الراتب</th>
+                        <th>مبلغ الترقية</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>أحمد محمد العلي</td>
+                        <td><span class="employee-id">EMP-2023-128</span></td>
+                        <td>B+</td>
+                        <td>12,500 ر.س</td>
+                        <td>1,200 ر.س</td>
+                    </tr>
+                    <tr>
+                        <td>سارة خالد الحربي</td>
+                        <td><span class="employee-id">EMP-2023-127</span></td>
+                        <td>A</td>
+                        <td>15,800 ر.س</td>
+                        <td>2,000 ر.س</td>
+                    </tr>
+                    <tr>
+                        <td>فهد عبدالله القحطاني</td>
+                        <td><span class="employee-id">EMP-2023-126</span></td>
+                        <td>C+</td>
+                        <td>9,500 ر.س</td>
+                        <td>800 ر.س</td>
+                    </tr>
+                    <tr>
+                        <td>نورة سعد الشمري</td>
+                        <td><span class="employee-id">EMP-2023-125</span></td>
+                        <td>B</td>
+                        <td>11,200 ر.س</td>
+                        <td>950 ر.س</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <footer>
+            <p>نظام إدارة الموظفين - الإصدار 3.0 | واجهة Dark Neon Cyberpunk UI</p>
+            <div class="neon-line"></div>
+            <p>جميع الحقوق محفوظة &copy; 2023 - مصمم لتجربة مستخدم مستقبلية متطورة</p>
+        </footer>
+    </div>
+    
+    <script>
+        document.getElementById('employeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // الحصول على قيم المدخلات
+            const name = document.getElementById('name').value;
+            const employeeId = document.getElementById('employeeId').value;
+            const grade = document.getElementById('grade').value;
+            const salary = document.getElementById('salary').value;
+            const promotionAmount = document.getElementById('promotionAmount').value;
+            
+            // إنشاء صف جديد للجدول
+            const tableBody = document.querySelector('.entries-table tbody');
+            const newRow = document.createElement('tr');
+            
+            // تنسيق البيانات للعرض
+            const formattedSalary = salary ? salary + ' ر.س' : 'غير محدد';
+            const formattedPromotion = promotionAmount ? promotionAmount + ' ر.س' : 'لا يوجد';
+            
+            // إضافة البيانات إلى الصف الجديد
+            newRow.innerHTML = `
+                <td>${name || 'غير محدد'}</td>
+                <td><span class="employee-id">${employeeId || 'غير محدد'}</span></td>
+                <td>${grade || 'غير محدد'}</td>
+                <td>${formattedSalary}</td>
+                <td>${formattedPromotion}</td>
+            `;
+            
+            // إضافة الصف الجديد في بداية الجدول
+            tableBody.insertBefore(newRow, tableBody.firstChild);
+            
+            // عرض رسالة نجاح
+            showNotification('تم إدخال بيانات الموظف بنجاح في النظام!', 'success');
+            
+            // إعادة تعيين النموذج
+            document.getElementById('employeeForm').reset();
+            
+            // تحديث الإحصائيات
+            updateStats();
+        });
+        
+        function showNotification(message, type) {
+            // إنصراف عنصر الإشعار
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                padding: 15px 25px;
+                background: ${type === 'success' ? 'rgba(0, 255, 157, 0.15)' : 'rgba(255, 42, 109, 0.15)'};
+                color: #fff;
+                border: 1px solid ${type === 'success' ? 'var(--accent-neon)' : 'var(--danger-neon)'};
+                border-radius: 8px;
+                z-index: 10000;
+                font-weight: 600;
+                box-shadow: 0 0 20px ${type === 'success' ? 'rgba(0, 255, 157, 0.3)' : 'rgba(255, 42, 109, 0.3)'};
+                animation: fadeIn 0.5s, fadeOut 0.5s 2.5s;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // إزالة الإشعار بعد 3 ثوانٍ
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+        
+        function updateStats() {
+            // زيادة عداد الموظفين المسجلين
+            const employeeCount = document.querySelector('.stat-box .stat-value');
+            const currentCount = parseInt(employeeCount.textContent.replace(',', ''));
+            employeeCount.textContent = (currentCount + 1).toLocaleString();
+            
+            // تأثير مرئي عند التحديث
+            employeeCount.style.transform = 'scale(1.2)';
+            employeeCount.style.color = 'var(--accent-neon)';
+            
+            setTimeout(() => {
+                employeeCount.style.transform = 'scale(1)';
+                employeeCount.style.color = 'var(--primary-neon)';
+            }, 300);
+        }
+        
+        // إضافة تأثيرات تفاعلية للحقول
+        const inputFields = document.querySelectorAll('.input-field');
+        inputFields.forEach(field => {
+            field.addEventListener('focus', function() {
+                this.parentElement.querySelector('.input-highlight').style.width = '100%';
+            });
+            
+            field.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.parentElement.querySelector('.input-highlight').style.width = '0';
+                }
+            });
+        });
+        
+        // تأثيرات إضافية للواجهة
+        const cyberGrid = document.querySelector('.cyber-grid');
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            cyberGrid.style.backgroundPosition = `${x * 100}% ${y * 100}%`;
+        });
+    </script>
+</body>
+</html>
